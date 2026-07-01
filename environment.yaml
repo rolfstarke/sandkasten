@@ -1,0 +1,12 @@
+name: sandkasten
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - numpy
+      - opencv-python
+      - pyrealsense2
+      - rhino3dm
+      - open3d
