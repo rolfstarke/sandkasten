@@ -1,5 +1,5 @@
-"""Reconstruct a point cloud from a RealSense recording and align it into
-Untitled.3dm using three fiducial markers. See README.md."""
+"""Reconstruct a point cloud from a RealSense recording, align it using
+three fiducial markers, and write it to a new Rhino 7 file. See README.md."""
 
 import numpy as np
 import open3d as o3d
@@ -8,7 +8,7 @@ import rhino3dm
 
 BAG_PATH = "20260701_013858.db3"
 OUT_PATH = "reconstruction.ply"
-RHINO_PATH = "Untitled.3dm"
+RHINO_PATH = "reconstruction.3dm"
 
 VOXEL_SIZE = 0.0058
 BLOCK_COUNT = 40000
@@ -117,11 +117,11 @@ pcd.transform(T_markers_from_world)
 o3d.io.write_point_cloud(OUT_PATH, pcd)
 print(f"wrote {len(pcd.points)} points to {OUT_PATH}")
 
-# --- Insert into the Rhino file (meters -> millimeters) ---
+# --- Write a new Rhino file (meters -> millimeters) ---
 points_mm = np.asarray(pcd.points) * 1000.0
 colors_255 = (np.asarray(pcd.colors) * 255).astype(np.uint8)
 
-rhino_model = rhino3dm.File3dm.Read(RHINO_PATH)
+rhino_model = rhino3dm.File3dm()
 layer = rhino3dm.Layer()
 layer.Name = "Crate Scan"
 layer.Color = (0, 150, 255, 255)
@@ -135,5 +135,5 @@ for p, c in zip(points_mm, colors_255):
 attr = rhino3dm.ObjectAttributes()
 attr.LayerIndex = layer_index
 rhino_model.Objects.AddPointCloud(rhino_pc, attr)
-rhino_model.Write(RHINO_PATH, 0)
+rhino_model.Write(RHINO_PATH, 7)
 print(f"added {len(points_mm)} points to {RHINO_PATH} on layer 'Crate Scan'")
